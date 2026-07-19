@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NHPC-CMS — Contract Detail</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ═══════════════════════ HEADER ═══════════════════════ -->
+  <div class="app-header">
+    <div class="header-logo-area">
+      <div class="nhpc-logo">NHPC</div>
+      <div class="header-titles">
+        <h1>Contract Management System</h1>
+        <h2 id="header-subtitle">Contract Detail</h2>
+      </div>
+    </div>
+    <div class="header-system-time" id="system-time"></div>
+  </div>
+
+  <!-- ═══════════════════════ SHELL ═══════════════════════ -->
+  <div class="app-container">
+
+    <!-- SIDEBAR -->
+    <div class="app-sidebar">
+      <div class="sidebar-nav">
+        <ul>
+          <li><a href="index.html" class="nav-btn">Dashboard</a></li>
+          <li><a href="index.html#contracts" class="nav-btn active">Contracts</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-footer">
+        <div class="sidebar-user-info">
+          <strong id="sidebar-user-name">—</strong>
+          <span id="sidebar-user-role"></span>
+        </div>
+        <button class="sidebar-logout-btn" id="logout-btn"><span>Logout</span></button>
+        <p>NHPC CMS v1.0</p>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="app-content">
+
+      <!-- Back + page heading -->
+      <div class="section-header" style="margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <a href="index.html" class="btn btn-secondary">← Back to Contracts</a>
+          <h3 id="page-contract-title" style="margin:0;">Loading…</h3>
+        </div>
+        <span id="page-contract-badge"></span>
+      </div>
+
+      <!-- Loading / error states -->
+      <div id="detail-loading" style="text-align:center;padding:60px 0;color:var(--text-muted);">
+        <div class="btn-spinner" style="width:28px;height:28px;border-width:3px;display:inline-block;margin-bottom:12px;border-color:rgba(11,60,93,0.2);border-top-color:var(--primary-color);"></div>
+        <p>Loading contract details…</p>
+      </div>
+      <div id="detail-error" style="display:none;text-align:center;padding:60px 0;color:var(--danger-color);font-weight:600;"></div>
+
+      <!-- Main detail body (hidden until loaded) -->
+      <div id="detail-body" style="display:none;">
+
+        <!-- Overview cards -->
+        <div class="detail-overview-grid">
+          <div class="detail-card">
+            <h4>Overview</h4>
+            <table class="vertical-table">
+              <tr><th>Subcontract No</th><td id="detail-contract-subno">—</td></tr>
+              <tr><th>Description</th>   <td id="detail-desc">—</td></tr>
+              <tr><th>Vendor</th>        <td id="detail-vendor">—</td></tr>
+              <tr><th>LOA No</th>        <td id="detail-loa-no">—</td></tr>
+              <tr><th>LOA Date</th>      <td id="detail-loa-date">—</td></tr>
+              <tr><th>Start Date</th>    <td id="detail-start-date">—</td></tr>
+              <tr><th>Valid Upto</th>    <td id="detail-valid-upto">—</td></tr>
+            </table>
+          </div>
+          <div class="detail-card">
+            <h4>Financial &amp; Workflow</h4>
+            <table class="vertical-table">
+              <tr><th>Contract Amount</th> <td id="detail-amount">—</td></tr>
+              <tr><th>Payment Cycle</th>   <td id="detail-cycle">—</td></tr>
+              <tr><th>Total Paid</th>      <td id="detail-total-paid">—</td></tr>
+              <tr><th>Payment Status</th>  <td id="detail-payment-status">—</td></tr>
+              <tr><th>Termination</th>     <td id="detail-termination-status">—</td></tr>
+              <tr><th>Workflow</th>        <td id="detail-workflow-status">—</td></tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="detail-tabs-container">
+          <div class="tab-headers">
+            <button class="tab-hdr active" data-tab="tab-pbg"        type="button">PBG &amp; Agreements</button>
+            <button class="tab-hdr"        data-tab="tab-extensions" type="button">Extensions</button>
+            <button class="tab-hdr"        data-tab="tab-invoices"   type="button">Invoices</button>
+            <button class="tab-hdr"        data-tab="tab-payments"   type="button">Payments</button>
+            <button class="tab-hdr"        data-tab="tab-documents"  type="button">Documents</button>
+          </div>
+
+          <div class="tab-contents">
+
+            <!-- TAB: PBG & Agreements -->
+            <div id="tab-pbg" class="tab-body active">
+              <div class="sub-header-row">
+                <h5>PBG / Agreements</h5>
+                <button class="btn btn-secondary btn-sm" onclick="openEditPBGModal()">Edit PBG Details</button>
+              </div>
+              <div class="detail-pbg-grid">
+                <div class="pbg-col">
+                  <h6>Bank Guarantee</h6>
+                  <table class="vertical-table">
+                    <tr><th>PBG Required</th>    <td id="pbg-req">—</td></tr>
+                    <tr><th>Submitted By</th>    <td id="pbg-sub-by">—</td></tr>
+                    <tr><th>Amount</th>          <td id="pbg-amount">—</td></tr>
+                    <tr><th>PBG No</th>          <td id="pbg-no">—</td></tr>
+                    <tr><th>Type</th>            <td id="pbg-type">—</td></tr>
+                    <tr><th>Submission Date</th> <td id="pbg-sub-date">—</td></tr>
+                    <tr><th>Acceptance Date</th> <td id="pbg-acc-date">—</td></tr>
+                    <tr><th>Validity Date</th> <td id="bg-validity-date">—</td></tr>
+                    <tr><th>BG Extended</th>     <td id="bg-extended">—</td></tr>
+                    <tr><th>NDA Required</th>    <td id="nda-required">—</td></tr>
+                    <tr><th>NDA Submitted</th>   <td id="nda-submitted">—</td></tr>
+                    <tr><th>Renewal Pending</th> <td id="renewal-pending">—</td></tr>
+                  </table>
+                </div>
+                <div class="pbg-col">
+                  <h6>Agreements / Pacts</h6>
+                  <table class="vertical-table">
+                    <tr><th>Agreement Required</th>       <td id="pbg-agree-req">—</td></tr>
+                    <tr><th>Agreement Date</th>           <td id="pbg-agree-date">—</td></tr>
+                    <tr><th>Integrity Pact Required</th>  <td id="pbg-ip-req">—</td></tr>
+                    <tr><th>Integrity Pact Date</th>      <td id="pbg-ip-date">—</td></tr>
+                    <tr><th>Other Pact 1</th>             <td id="pbg-pact1-details">—</td></tr>
+                    <tr><th>Pact 1 Date</th>              <td id="pbg-pact1-date">—</td></tr>
+                    <tr><th>Other Pact 2</th>             <td id="pbg-pact2-details">—</td></tr>
+                    <tr><th>Pact 2 Date</th>              <td id="pbg-pact2-date">—</td></tr>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB: Extensions -->
+            <div id="tab-extensions" class="tab-body">
+              <div class="sub-header-row">
+                <h5>Extension History</h5>
+              </div>
+              <div class="table-container">
+                <table id="detail-extensions-table" class="data-table small-table">
+                  <thead>
+                    <tr>
+                      <th>From Date</th><th>To Date</th><th>Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- TAB: Invoices -->
+            <div id="tab-invoices" class="tab-body">
+              <div class="sub-header-row">
+                <h5>Invoices</h5>
+                <button id="btn-add-invoice" class="btn btn-primary btn-sm" onclick="openDetailInvoiceModal()">Add Invoice</button>
+              </div>
+              <div class="table-container">
+                <table id="detail-invoices-table" class="data-table small-table">
+                  <thead>
+                    <tr>
+                      <th>Invoice No</th><th>Invoice Date</th><th>Received Date</th>
+                      <th>Gross</th><th>Tax</th><th>Total</th><th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- TAB: Payments -->
+            <div id="tab-payments" class="tab-body">
+              <div class="sub-header-row">
+                <h5>Payments</h5>
+                <button id="btn-add-payment" class="btn btn-primary btn-sm" onclick="openDetailPaymentModal()">Record Payment</button>
+              </div>
+              <div class="table-container">
+                <table id="detail-payments-table" class="data-table small-table">
+                  <thead>
+                    <tr>
+                      <th>UTR No</th><th>Invoice No</th><th>Process Date</th>
+                      <th>Amount Processed</th><th>LD</th><th>Other Deductions</th>
+                      <th>Net Pay</th><th>Payment Date</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- TAB: Documents -->
+            <div id="tab-documents" class="tab-body">
+              <div class="sub-header-row">
+                <h5>Contract Documents</h5>
+                <button class="btn btn-primary btn-sm" id="btn-upload-doc" onclick="openModal('upload-doc-modal')">
+                  <!-- upload icon -->
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
+                       fill="none" stroke="currentColor" stroke-width="2.5"
+                       stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>Upload Document
+                </button>
+              </div>
+
+              <section class="required-documents" aria-labelledby="required-documents-title">
+                <div class="required-documents-heading">
+                  <div>
+                    <h6 id="required-documents-title">Required document checklist</h6>
+                    <p>Upload the supporting file for each applicable item. The status updates automatically.</p>
+                  </div>
+                  <span id="required-documents-count" class="required-documents-count">0 of 0 on file</span>
+                </div>
+                <div id="required-documents-list" class="required-documents-list" aria-live="polite"></div>
+              </section>
+
+              <!-- Drop-zone for quick drag-and-drop -->
+              <div class="doc-dropzone" id="doc-dropzone">
+                <div class="doc-dropzone-inner">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"
+                       fill="none" stroke="currentColor" stroke-width="1.5"
+                       stroke-linecap="round" stroke-linejoin="round" class="doc-dropzone-icon">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="12" y1="18" x2="12" y2="12"/>
+                    <line x1="9"  y1="15" x2="15" y2="15"/>
+                  </svg>
+                  <p>Drag &amp; drop files here, or <button type="button" class="link-btn" onclick="openModal('upload-doc-modal')">browse</button></p>
+                  <p class="doc-dropzone-hint">PDF, Word, Excel, Images — max 20 MB</p>
+                </div>
+              </div>
+
+              <!-- Documents list -->
+              <div id="doc-list-wrap" class="doc-list-wrap" style="display:none;">
+                <table class="data-table small-table doc-table" id="doc-list-table">
+                  <thead>
+                    <tr>
+                      <th>File Name</th>
+                      <th>Type</th>
+                      <th>Size</th>
+                      <th>Uploaded By</th>
+                      <th>Uploaded At</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="doc-list-tbody"></tbody>
+                </table>
+              </div>
+
+              <!-- Upload progress bar (hidden by default) -->
+              <div class="doc-upload-progress" id="doc-upload-progress" style="display:none;">
+                <div class="doc-progress-label">
+                  <span id="doc-progress-filename">Uploading…</span>
+                  <span id="doc-progress-pct">0%</span>
+                </div>
+                <div class="doc-progress-track">
+                  <div class="doc-progress-bar" id="doc-progress-bar" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /tab-contents -->
+        </div><!-- /detail-tabs-container -->
+
+      </div><!-- /detail-body -->
+    </div><!-- /app-content -->
+  </div><!-- /app-container -->
+
+
+  <!-- ═══════════════════ MODAL: EDIT PBG ════════════════════ -->
+  <div id="edit-pbg-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="edit-pbg-title">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h4 id="edit-pbg-title">Edit PBG &amp; Agreement Details</h4>
+        <button class="close-btn" onclick="closeModal('edit-pbg-modal')" aria-label="Close">&times;</button>
+      </div>
+      <form id="edit-pbg-form" novalidate>
+        <div class="form-section-title">Bank Guarantee</div>
+        <div class="form-row">
+          <div class="col-md-6 form-group">
+            <label for="pbg-form-req">PBG Required</label>
+            <select id="pbg-form-req"><option value="Y">Yes</option><option value="N">No</option></select>
+          </div>
+          <div class="col-md-6 form-group">
+            <label for="pbg-form-type">PBG Type</label>
+            <input type="text" id="pbg-form-type" placeholder="e.g. Bank Guarantee">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-md-6 form-group">
+            <label for="pbg-form-sub-by">Submitted By</label>
+            <input type="text" id="pbg-form-sub-by">
+          </div>
+          <div class="col-md-6 form-group">
+            <label for="pbg-form-no">PBG No</label>
+            <input type="text" id="pbg-form-no">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-md-4 form-group">
+            <label for="pbg-form-amount">PBG Amount (₹)</label>
+            <input type="number" id="pbg-form-amount" min="0" step="0.01">
+          </div>
+          <div class="col-md-4 form-group">
+            <label for="pbg-form-sub-date">Submission Date</label>
+            <input type="date" id="pbg-form-sub-date">
+          </div>
+          <div class="col-md-4 form-group">
+            <label for="pbg-form-acc-date">Acceptance Date</label>
+            <input type="date" id="pbg-form-acc-date">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-md-6 form-group">
+            <label for="bg-form-validity-date">BG Validity Date (should be 90 days beyond contract end date)</label>
+            <input type="date" id="bg-form-validity-date">
+          </div>
+          <div class="col-md-6 form-group">
+            <label for="bg-form-extended">BG Extended</label>
+            <select id="bg-form-extended">
+              <option value="Y">Yes</option>
+              <option value="N">No</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-md-6 form-group">
+            <label for="nda-form-required">NDA Required</label>
+            <select id="nda-form-required">
+              <option value="Y">Yes</option>
+              <option value="N">No</option>
+            </select>
+          </div>
+          <div class="col-md-6 form-group">
+            <label for="nda-form-submitted">NDA Submitted</label>
+            <select id="nda-form-submitted">
+              <option value="Y">Yes</option>
+              <option value="N">No</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-md-6 form-group">
+            <label for="renewal-form-pending">Renewal Pending</label>
+            <select id="renewal-form-pending">
+              <option value="Y">Yes</option>
+              <option value="N">No</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-section-title">Agreements &amp; Pacts</div>
+        <div class="form-row">
+          <div class="col-md-4 form-group">
+            <label for="pbg-form-agree-req">Agreement Required</label>
+            <select id="pbg-form-agree-req"><option value="Y">Yes</option><option value="N">No</option></select>
+          </div>
+          <div class="col-md-4 form-group">
+            <label for="pbg-form-agree-date">Agreement Date</label>
+            <input type="date" id="pbg-form-agree-date">
+          </div>
+          <div class="col-md-4 form-group"></div>
+        </div>
+        <div class="form-row">
+          <div class="col-md-4 form-group">
+            <label for="pbg-form-ip-req">Integrity Pact Required</label>
+            <select id="pbg-form-ip-req"><option value="Y">Yes</option><option value="N">No</option></select>
+          </div>
+          <div class="col-md-4 form-group">
+            <label for="pbg-form-ip-date">Integrity Pact Date</label>
+            <input type="date" id="pbg-form-ip-date">
+          </div>
+          <div class="col-md-4 form-group"></div>
+        </div>
+        <div class="form-row">
+          <div class="col-md-8 form-group">
+            <label for="pbg-form-pack1">Other Pact 1 Details</label>
+            <input type="text" id="pbg-form-pack1">
+          </div>
+          <div class="col-md-4 form-group">
+            <label for="pbg-form-pact1-date">Pact 1 Date</label>
+            <input type="date" id="pbg-form-pact1-date">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-md-8 form-group">
+            <label for="pbg-form-pack2">Other Pact 2 Details</label>
+            <input type="text" id="pbg-form-pack2">
+          </div>
+          <div class="col-md-4 form-group">
+            <label for="pbg-form-pact2-date">Pact 2 Date</label>
+            <input type="date" id="pbg-form-pact2-date">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('edit-pbg-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save PBG Details</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═════════════════ MODAL: ADD INVOICE ═══════════════════ -->
+  <div id="add-invoice-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="add-inv-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h4 id="add-inv-title">Submit Invoice for Audit</h4>
+        <button class="close-btn" onclick="closeModal('add-invoice-modal')" aria-label="Close">&times;</button>
+      </div>
+      <form id="add-invoice-form" novalidate>
+        <div class="form-row">
+          <div class="col-md-6 form-group">
+            <label for="invoice-no">Invoice No <span class="req">*</span></label>
+            <input type="text" id="invoice-no" required>
+          </div>
+          <div class="col-md-6 form-group">
+            <label for="invoice-date">Invoice Date <span class="req">*</span></label>
+            <input type="date" id="invoice-date" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="invoice-received-date">Received Date <span class="req">*</span></label>
+          <input type="date" id="invoice-received-date" required>
+        </div>
+        <div class="form-row">
+          <div class="col-md-6 form-group">
+            <label for="invoice-gross-amount">Gross Amount (₹) <span class="req">*</span></label>
+            <input type="number" id="invoice-gross-amount" min="0" step="0.01" oninput="calcInvTotal()" required>
+          </div>
+          <div class="col-md-6 form-group">
+            <label for="invoice-tax-amount">Tax / GST (₹)</label>
+            <input type="number" id="invoice-tax-amount" min="0" step="0.01" value="0" oninput="calcInvTotal()">
+          </div>
+        </div>
+        <div class="total-display-bar">Total: ₹ <span id="inv-calc-total">0.00</span></div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('add-invoice-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Invoice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ════════════════ MODAL: RECORD PAYMENT ═════════════════ -->
+  <div id="add-payment-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="add-pay-title">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h4 id="add-pay-title">Record Disbursement Payment</h4>
+        <button class="close-btn" onclick="closeModal('add-payment-modal')" aria-label="Close">&times;</button>
+      </div>
+      <form id="add-payment-form" novalidate>
+        <div class="form-group">
+          <label for="payment-invoice-id">Approved Invoice <span class="req">*</span></label>
+          <select id="payment-invoice-id" onchange="loadInvoiceInfo()" required>
+            <option value="">— Select Approved Invoice —</option>
+          </select>
+        </div>
+        <div id="pay-info-panel" class="invoice-info-panel hidden">
+          <p><strong>Invoice Value:</strong> <span id="pay-info-val">—</span> &nbsp;|&nbsp; <strong>Gross:</strong> <span id="pay-info-gross">—</span> &nbsp;|&nbsp; <strong>Tax:</strong> <span id="pay-info-tax">—</span></p>
+        </div>
+        <div class="form-row">
+          <div class="col-md-6 form-group">
+            <label for="payment-process-date">Process Date <span class="req">*</span></label>
+            <input type="date" id="payment-process-date" required>
+          </div>
+          <div class="col-md-6 form-group">
+            <label for="payment-date">Payment Date <span class="req">*</span></label>
+            <input type="date" id="payment-date" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="payment-amount-processed">Amount Processed (₹) <span class="req">*</span></label>
+          <input type="number" id="payment-amount-processed" min="0" step="0.01" oninput="calcNetPay()" required>
+        </div>
+        <div class="form-section-title">Deductions</div>
+        <div class="form-row">
+          <div class="col-md-4 form-group">
+            <label for="payment-ld-amt">LD / Penalty (₹)</label>
+            <input type="number" id="payment-ld-amt" min="0" step="0.01" value="0" oninput="calcNetPay()">
+          </div>
+          <div class="col-md-4 form-group">
+            <label for="payment-tds-amt">TDS (₹)</label>
+            <input type="number" id="payment-tds-amt" min="0" step="0.01" value="0" oninput="calcNetPay()">
+          </div>
+          <div class="col-md-4 form-group">
+            <label for="payment-income-tax-amt">Income Tax (₹)</label>
+            <input type="number" id="payment-income-tax-amt" min="0" step="0.01" value="0" oninput="calcNetPay()">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-md-8 form-group">
+            <label for="payment-other-ded-detail">Other Deduction Detail</label>
+            <input type="text" id="payment-other-ded-detail">
+          </div>
+          <div class="col-md-4 form-group">
+            <label for="payment-other-ded-amt">Other Deduction (₹)</label>
+            <input type="number" id="payment-other-ded-amt" min="0" step="0.01" value="0" oninput="calcNetPay()">
+          </div>
+        </div>
+        <div class="total-display-bar">Net Payable: ₹ <span id="pay-calc-net">0.00</span></div>
+        <div class="form-group" style="margin-top:15px;">
+          <label for="payment-utr-no">UTR No <span class="req">*</span></label>
+          <input type="text" id="payment-utr-no" required>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('add-payment-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Record Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════ MODAL: UPLOAD DOCUMENT ════════════════ -->
+  <div id="upload-doc-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="upload-doc-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h4 id="upload-doc-title">Upload Document</h4>
+        <button class="close-btn" onclick="closeModal('upload-doc-modal')" aria-label="Close">&times;</button>
+      </div>
+      <form id="upload-doc-form" novalidate>
+
+        <!-- File picker with styled area -->
+        <div class="form-group">
+          <label>File <span class="req">*</span></label>
+          <div class="file-pick-area" id="file-pick-area" onclick="document.getElementById('doc-file-input').click()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span id="file-pick-label">Click to choose a file…</span>
+            <span class="file-pick-hint">PDF, Word, Excel, Images — max 20 MB</span>
+          </div>
+          <input type="file" id="doc-file-input" style="display:none;"
+                 accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.txt"
+                 onchange="onDocFileSelected(this)">
+          <span class="field-error" id="err-doc-file"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="doc-type-select">Document Type</label>
+          <select id="doc-type-select">
+            <option value="LOA">LOA (Letter of Award)</option>
+            <option value="PBG">PBG (Performance Bank Guarantee)</option>
+            <option value="Agreement">Agreement</option>
+            <option value="Integrity Pact">Integrity Pact</option>
+            <option value="NDA">NDA</option>
+            <option value="Change Order">Change Order</option>
+            <option value="Invoice">Invoice</option>
+            <option value="Payment Voucher">Payment Voucher</option>
+            <option value="Termination Letter">Termination Letter</option>
+            <option value="Other" selected>Other</option>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('upload-doc-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="upload-doc-submit-btn">Upload</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="contract-detail.js"></script>
+</body>
+</html>

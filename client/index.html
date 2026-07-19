@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NHPC — Contract Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="cms-body">
+
+  <!-- ═══════════════════════════════════════════════
+       TOP NAV BAR
+  ════════════════════════════════════════════════ -->
+  <header class="topnav">
+    <div class="topnav-left">
+      <div class="nhpc-logo topnav-logo">NHPC</div>
+      <span class="topnav-title">Contract Management System</span>
+    </div>
+    <nav class="topnav-links" role="navigation" aria-label="Main navigation">
+      <button class="tnav-btn active" data-target="contracts-section">Contracts</button>
+      <button class="tnav-btn" data-target="vendors-section">Vendors</button>
+      <button class="tnav-btn" data-target="invoices-section">Invoices</button>
+      <button class="tnav-btn" data-target="payments-section">Payments</button>
+      <button class="tnav-btn" data-target="dashboard-section">Dashboard</button>
+    </nav>
+    <div class="topnav-right">
+      <span class="topnav-user" id="topnav-user-name"></span>
+      <span class="topnav-clock" id="system-time"></span>
+      <button class="topnav-logout" id="logout-btn" title="Sign out">
+        <!-- power icon -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════
+       MAIN PAGE AREA
+  ════════════════════════════════════════════════ -->
+  <main class="cms-main">
+
+    <!-- ── CONTRACT OVERVIEW DASHBOARD ────────────── -->
+    <section id="dashboard-section" class="cms-section">
+      <div class="overview-hero">
+        <div>
+          <p class="eyebrow">NHPC CONTRACT PORTFOLIO</p>
+          <h1 class="overview-title">Contract overview</h1>
+          <p class="overview-subtitle">A live view of contract status, financial progress and items requiring attention.</p>
+        </div>
+        <button class="btn btn-primary overview-action" onclick="showSection('contracts-section')">View contract register <span>→</span></button>
+      </div>
+
+      <div class="overview-stat-grid" aria-label="Contract summary">
+        <article class="overview-stat-card">
+          <span class="overview-stat-label">Total contracts</span>
+          <strong id="overview-total-contracts" class="overview-stat-value">—</strong>
+          <span id="overview-total-caption" class="overview-stat-caption">Loading portfolio…</span>
+        </article>
+        <article class="overview-stat-card overview-stat-running">
+          <span class="overview-stat-label">Running contracts</span>
+          <strong id="overview-running-contracts" class="overview-stat-value">—</strong>
+          <span class="overview-stat-caption">Active and in execution</span>
+        </article>
+        <article class="overview-stat-card overview-stat-closed">
+          <span class="overview-stat-label">Closed / terminated</span>
+          <strong id="overview-closed-contracts" class="overview-stat-value">—</strong>
+          <span class="overview-stat-caption">Completed or discontinued</span>
+        </article>
+        <article class="overview-stat-card overview-stat-attention">
+          <span class="overview-stat-label">Attention required</span>
+          <strong id="overview-attention-contracts" class="overview-stat-value">—</strong>
+          <span class="overview-stat-caption">Expired or ending within 30 days</span>
+        </article>
+      </div>
+
+      <div class="overview-insight-grid">
+        <article class="overview-panel financial-panel">
+          <div class="overview-panel-heading">
+            <div><p class="eyebrow">FINANCIAL PROGRESS</p><h2>Portfolio utilisation</h2></div>
+            <div id="overview-payment-ring" class="payment-ring" aria-label="Payment progress"><span id="overview-payment-percent">0%</span></div>
+          </div>
+          <div class="financial-figures">
+            <div><span>Contract value</span><strong id="overview-contract-value">₹0.00</strong></div>
+            <div><span>Paid to date</span><strong id="overview-paid-value">₹0.00</strong></div>
+            <div><span>Outstanding</span><strong id="overview-outstanding-value">₹0.00</strong></div>
+          </div>
+          <div class="progress-track"><span id="overview-payment-bar"></span></div>
+          <p id="overview-payment-copy" class="overview-panel-note">Payment data will appear here.</p>
+        </article>
+
+        <article class="overview-panel status-panel">
+          <div class="overview-panel-heading"><div><p class="eyebrow">CONTRACT MIX</p><h2>Current status</h2></div></div>
+          <div id="overview-status-bars" class="status-bars" aria-label="Contract status distribution"></div>
+        </article>
+      </div>
+
+      <div class="overview-panel overview-register-panel">
+        <div class="overview-register-header">
+          <div><p class="eyebrow">CONTRACT REGISTER</p><h2>At a glance</h2></div>
+          <div class="contract-filter-tabs" role="tablist" aria-label="Filter contracts by state">
+            <button class="contract-filter-tab active" data-contract-filter="all" type="button">All <span id="filter-count-all">0</span></button>
+            <button class="contract-filter-tab" data-contract-filter="running" type="button">Running <span id="filter-count-running">0</span></button>
+            <button class="contract-filter-tab" data-contract-filter="closed" type="button">Closed <span id="filter-count-closed">0</span></button>
+          </div>
+        </div>
+        <div id="overview-contract-list" class="overview-contract-list" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ── CONTRACTS ──────────────────────────────── -->
+    <section id="contracts-section" class="cms-section active">
+
+      <div class="page-title-row">
+        <h1 class="page-title">Contract Management System</h1>
+        <div class="page-title-actions">
+          <button class="btn-add-square" id="btn-open-add-contract" title="Create New Contract" aria-label="Create New Contract">+</button>
+        </div>
+      </div>
+
+      <div class="cms-table-wrap">
+        <table id="contracts-table" class="cms-table">
+          <thead>
+            <tr>
+              <th class="col-state" title="E=Extended  A=Active  N.A=Not Active  C=Closed  T=Terminated">State</th>
+              <th>Contract Name</th>
+              <th>LOA No.</th>
+              <th>Start Date</th>
+              <th>To Date</th>
+              <th>Status</th>
+              <th class="col-amount">Total Payable</th>
+              <th class="col-amount">Paid Amount</th>
+              <th class="col-amount">Balance</th>
+              <th class="col-documents">Documents</th>
+              <th class="col-details">Details</th>
+              <th class="col-actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="contracts-tbody"></tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <!-- ── VENDORS ────────────────────────────────── -->
+    <section id="vendors-section" class="cms-section">
+
+      <div class="page-title-row">
+        <h1 class="page-title">Vendors</h1>
+        <button class="btn btn-primary" onclick="openModal('add-vendor-modal')">Add Vendor</button>
+      </div>
+
+      <div class="cms-table-wrap">
+        <table id="vendors-table" class="cms-table">
+          <thead>
+            <tr>
+              <th>ERP Vendor ID</th>
+              <th>Vendor Name</th>
+              <th>Email</th>
+              <th>Contact Person</th>
+              <th>Contact No</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <!-- ── INVOICES ───────────────────────────────── -->
+    <section id="invoices-section" class="cms-section">
+
+      <div class="page-title-row">
+        <h1 class="page-title">Invoices</h1>
+        <button class="btn btn-primary" onclick="openModal('add-invoice-modal')">Add Invoice</button>
+      </div>
+
+      <div class="cms-table-wrap">
+        <table id="invoices-table" class="cms-table">
+          <thead>
+            <tr>
+              <th>Invoice No</th>
+              <th>Subcontract No</th>
+              <th>Vendor</th>
+              <th>Invoice Date</th>
+              <th>Total Amount</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <!-- ── PAYMENTS ───────────────────────────────── -->
+    <section id="payments-section" class="cms-section">
+
+      <div class="page-title-row">
+        <h1 class="page-title">Payments</h1>
+        <button class="btn btn-primary" onclick="openModal('add-payment-modal')">Record Payment</button>
+      </div>
+
+      <div class="cms-table-wrap">
+        <table id="payments-table" class="cms-table">
+          <thead>
+            <tr>
+              <th>Invoice No</th>
+              <th>Vendor</th>
+              <th>Process Date</th>
+              <th>Payment Date</th>
+              <th>Amount Processed</th>
+              <th>Net Payable</th>
+              <th>UTR No</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+    </section>
+
+  </main><!-- /cms-main -->
+
+
+  <!-- ═══════════════════════════════════════════════
+       MODAL: CREATE NEW CONTRACT
+  ════════════════════════════════════════════════ -->
+  <div id="add-contract-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="add-contract-modal-title">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h4 id="add-contract-modal-title">Create New Contract</h4>
+        <button class="close-btn" onclick="closeModal('add-contract-modal')" aria-label="Close">&times;</button>
+      </div>
+      <form id="add-contract-form" novalidate>
+        <div class="form-group">
+          <label for="contract-vendor-id">Vendor <span class="req">*</span></label>
+          <select id="contract-vendor-id" required>
+            <option value="">— Select Vendor —</option>
+          </select>
+          <span class="field-error" id="err-contract-vendor"></span>
+        </div>
+        <div class="form-group">
+          <label for="contract-desc">Description</label>
+          <textarea id="contract-desc" placeholder="Brief scope of work…"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="col-md-6 form-group">
+            <label for="contract-subcontract-no">ERP Subcontract No <span class="req">*</span></label>
+            <input type="text" id="contract-subcontract-no" placeholder="e.g. SC-2024-001" required>
+            <span class="field-error" id="err-contract-subno"></span>
+          </div>
+          <div class="col-md-6 form-group">
+            <label for="contract-loa-no">LOA No <span class="req">*</span></label>
+            <input type="text" id="contract-loa-no" placeholder="e.g. LOA/2024/001" required>
+            <span class="field-error" id="err-contract-loano"></span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-md-4 form-group">
+            <label for="contract-loa-date">LOA Date <span class="req">*</span></label>
+            <input type="date" id="contract-loa-date" required>
+            <span class="field-error" id="err-contract-loadate"></span>
+          </div>
+          <div class="col-md-4 form-group">
+            <label for="contract-start-date">Start Date <span class="req">*</span></label>
+            <input type="date" id="contract-start-date" required>
+            <span class="field-error" id="err-contract-startdate"></span>
+          </div>
+          <div class="col-md-4 form-group">
+            <label for="contract-valid-upto">Valid Upto <span class="req">*</span></label>
+            <input type="date" id="contract-valid-upto" required>
+            <span class="field-error" id="err-contract-validupto"></span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-md-6 form-group">
+            <label for="contract-amount">Contract Amount (₹) <span class="req">*</span></label>
+            <input type="number" id="contract-amount" min="0" step="0.01" placeholder="0.00" required>
+            <span class="field-error" id="err-contract-amount"></span>
+          </div>
+          <div class="col-md-6 form-group">
+            <label for="contract-payment-cycle">Payment Cycle</label>
+            <input type="text" id="contract-payment-cycle" placeholder="e.g. Monthly, Milestone">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('add-contract-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Contract</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODAL: ADD VENDOR
+  ════════════════════════════════════════════════ -->
+  <div id="add-vendor-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="add-vendor-modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h4 id="add-vendor-modal-title">Add Vendor Profile</h4>
+        <button class="close-btn" onclick="closeModal('add-vendor-modal')" aria-label="Close">&times;</button>
+      </div>
+      <form id="add-vendor-form" novalidate>
+        <div class="form-row">
+          <div class="col-md-6 form-group">
+            <label for="vendor-erp-id">ERP Vendor ID <span class="req">*</span></label>
+            <input type="text" id="vendor-erp-id" required>
+          </div>
+          <div class="col-md-6 form-group">
+            <label for="vendor-name">Vendor Name <span class="req">*</span></label>
+            <input type="text" id="vendor-name" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-md-6 form-group">
+            <label for="vendor-email">Email</label>
+            <input type="email" id="vendor-email">
+          </div>
+          <div class="col-md-6 form-group">
+            <label for="vendor-status">Status</label>
+            <select id="vendor-status">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-md-6 form-group">
+            <label for="vendor-contact-person">Contact Person</label>
+            <input type="text" id="vendor-contact-person">
+          </div>
+          <div class="col-md-6 form-group">
+            <label for="vendor-contact-no">Contact No</label>
+            <input type="text" id="vendor-contact-no">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-md-6 form-group">
+            <label for="vendor-contact2-person">Alt Contact Person</label>
+            <input type="text" id="vendor-contact2-person">
+          </div>
+          <div class="col-md-6 form-group">
+            <label for="vendor-contact2-no">Alt Contact No</label>
+            <input type="text" id="vendor-contact2-no">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('add-vendor-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Vendor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODAL: ADD INVOICE
+  ════════════════════════════════════════════════ -->
+  <div id="add-invoice-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="add-invoice-modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h4 id="add-invoice-modal-title">Submit Invoice for Audit</h4>
+        <button class="close-btn" onclick="closeModal('add-invoice-modal')" aria-label="Close">&times;</button>
+      </div>
+      <form id="add-invoice-form" novalidate>
+        <div class="form-group">
+          <label for="invoice-contract-id">Contract (ERP Subcontract No) <span class="req">*</span></label>
+          <select id="invoice-contract-id" required>
+            <option value="">— Select ERP Subcontract Number —</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="col-md-6 form-group">
+            <label for="invoice-no">Invoice No <span class="req">*</span></label>
+            <input type="text" id="invoice-no" required>
+          </div>
+          <div class="col-md-6 form-group">
+            <label for="invoice-date">Invoice Date <span class="req">*</span></label>
+            <input type="date" id="invoice-date" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="invoice-received-date">Received Date <span class="req">*</span></label>
+          <input type="date" id="invoice-received-date" required>
+        </div>
+        <div class="form-row">
+          <div class="col-md-6 form-group">
+            <label for="invoice-gross-amount">Gross Amount (₹) <span class="req">*</span></label>
+            <input type="number" id="invoice-gross-amount" min="0" step="0.01" oninput="calculateInvoiceTotal()" required>
+          </div>
+          <div class="col-md-6 form-group">
+            <label for="invoice-tax-amount">Tax / GST (₹)</label>
+            <input type="number" id="invoice-tax-amount" min="0" step="0.01" value="0" oninput="calculateInvoiceTotal()">
+          </div>
+        </div>
+        <div class="total-display-bar">Total Invoice Amount: ₹ <span id="invoice-calculated-total">0.00</span></div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('add-invoice-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Invoice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODAL: RECORD PAYMENT
+  ════════════════════════════════════════════════ -->
+  <div id="add-payment-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="add-payment-modal-title">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h4 id="add-payment-modal-title">Record Disbursement Payment</h4>
+        <button class="close-btn" onclick="closeModal('add-payment-modal')" aria-label="Close">&times;</button>
+      </div>
+      <form id="add-payment-form" novalidate>
+        <div class="form-group">
+          <label for="payment-invoice-id">Approved Invoice <span class="req">*</span></label>
+          <select id="payment-invoice-id" onchange="loadInvoiceDetailsForPayment()" required>
+            <option value="">— Select Approved Invoice Number —</option>
+          </select>
+        </div>
+        <div id="payment-invoice-info-panel" class="invoice-info-panel hidden">
+          <p><strong>Invoice Value:</strong> <span id="pay-info-inv-val">—</span> &nbsp;|&nbsp; <strong>Gross:</strong> <span id="pay-info-inv-gross">—</span> &nbsp;|&nbsp; <strong>Tax:</strong> <span id="pay-info-inv-tax">—</span></p>
+          <p><strong>Subcontract:</strong> <span id="pay-info-sc-no">—</span> &nbsp;|&nbsp; <strong>Vendor:</strong> <span id="pay-info-vendor-name">—</span></p>
+        </div>
+        <div class="form-row">
+          <div class="col-md-6 form-group">
+            <label for="payment-process-date">Process Date <span class="req">*</span></label>
+            <input type="date" id="payment-process-date" required>
+          </div>
+          <div class="col-md-6 form-group">
+            <label for="payment-date">Payment Date <span class="req">*</span></label>
+            <input type="date" id="payment-date" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="payment-amount-processed">Amount Processed (₹) <span class="req">*</span></label>
+          <input type="number" id="payment-amount-processed" min="0" step="0.01" oninput="calculateNetPayment()" required>
+        </div>
+        <div class="form-section-title">Deductions</div>
+        <div class="form-row">
+          <div class="col-md-4 form-group">
+            <label for="payment-ld-amt">LD / Penalty (₹)</label>
+            <input type="number" id="payment-ld-amt" min="0" step="0.01" value="0" oninput="calculateNetPayment()">
+          </div>
+          <div class="col-md-4 form-group">
+            <label for="payment-tds-amt">TDS (₹)</label>
+            <input type="number" id="payment-tds-amt" min="0" step="0.01" value="0" oninput="calculateNetPayment()">
+          </div>
+          <div class="col-md-4 form-group">
+            <label for="payment-income-tax-amt">Income Tax (₹)</label>
+            <input type="number" id="payment-income-tax-amt" min="0" step="0.01" value="0" oninput="calculateNetPayment()">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-md-8 form-group">
+            <label for="payment-other-ded-detail">Other Deduction Detail</label>
+            <input type="text" id="payment-other-ded-detail" placeholder="Reason for other deduction">
+          </div>
+          <div class="col-md-4 form-group">
+            <label for="payment-other-ded-amt">Other Deduction (₹)</label>
+            <input type="number" id="payment-other-ded-amt" min="0" step="0.01" value="0" oninput="calculateNetPayment()">
+          </div>
+        </div>
+        <div class="total-display-bar">Net Payable: ₹ <span id="payment-calculated-net">0.00</span></div>
+        <div class="form-group" style="margin-top:15px;">
+          <label for="payment-utr-no">UTR No <span class="req">*</span></label>
+          <input type="text" id="payment-utr-no" required>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('add-payment-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Record Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODAL: EXTEND CONTRACT (from main table)
+  ════════════════════════════════════════════════ -->
+  <div id="extend-contract-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="extend-modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h4 id="extend-modal-title">Extend Contract</h4>
+        <button class="close-btn" onclick="closeModal('extend-contract-modal')" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="action-pay-summary" id="ext-pay-summary">
+        <div class="aps-title">Payment Summary</div>
+        <div class="aps-grid">
+          <div class="aps-item"><span class="aps-label">Contract</span><span class="aps-val" id="ext-sum-name">—</span></div>
+          <div class="aps-item"><span class="aps-label">Vendor</span><span class="aps-val" id="ext-sum-vendor">—</span></div>
+          <div class="aps-item"><span class="aps-label">Current Amount</span><span class="aps-val aps-amt" id="ext-sum-total">—</span></div>
+          <div class="aps-item"><span class="aps-label">Total Paid</span><span class="aps-val aps-paid" id="ext-sum-paid">—</span></div>
+          <div class="aps-item"><span class="aps-label">Current Balance</span><span class="aps-val aps-bal" id="ext-sum-balance">—</span></div>
+          <div class="aps-item"><span class="aps-label">Pending Invoices</span><span class="aps-val" id="ext-sum-pending-inv">—</span></div>
+        </div>
+        <p class="aps-note">ℹ After extension, due date and total payable amount are updated together.</p>
+      </div>
+
+      <form id="extend-contract-form" novalidate>
+        <div class="form-row">
+          <div class="col-md-6 form-group">
+            <label for="main-ext-from-dt">From Date</label>
+            <input type="date" id="main-ext-from-dt" readonly>
+            <span class="field-error" id="err-main-ext-from"></span>
+          </div>
+          <div class="col-md-6 form-group">
+            <label for="main-ext-to-date">To Date <span class="req">*</span></label>
+            <input type="date" id="main-ext-to-date" required>
+            <span class="field-error" id="err-main-ext-to"></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="main-ext-amount">Extension Amount (₹)</label>
+          <input type="number" id="main-ext-amount" min="0" step="0.01" value="0">
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('extend-contract-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm Extension</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODAL: TERMINATE CONTRACT (from main table)
+  ════════════════════════════════════════════════ -->
+  <div id="terminate-contract-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="term-modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h4 id="term-modal-title">Terminate Contract</h4>
+        <button class="close-btn" onclick="closeModal('terminate-contract-modal')" aria-label="Close">&times;</button>
+      </div>
+
+      <!-- Payment summary (informational — does NOT block action) -->
+      <div class="action-pay-summary" id="term-pay-summary">
+        <div class="aps-title">Payment Summary</div>
+        <div class="aps-grid">
+          <div class="aps-item"><span class="aps-label">Contract</span><span class="aps-val" id="term-sum-name">—</span></div>
+          <div class="aps-item"><span class="aps-label">Vendor</span><span class="aps-val" id="term-sum-vendor">—</span></div>
+          <div class="aps-item"><span class="aps-label">Contract Amount</span><span class="aps-val aps-amt" id="term-sum-total">—</span></div>
+          <div class="aps-item"><span class="aps-label">Total Paid</span><span class="aps-val aps-paid" id="term-sum-paid">—</span></div>
+          <div class="aps-item"><span class="aps-label">Balance Remaining</span><span class="aps-val aps-bal" id="term-sum-balance">—</span></div>
+          <div class="aps-item"><span class="aps-label">Pending Invoices</span><span class="aps-val" id="term-sum-pending-inv">—</span></div>
+        </div>
+        <p class="aps-note">ℹ This is for information only — you can still proceed with termination.</p>
+      </div>
+
+      <form id="terminate-contract-form" novalidate>
+        <p class="text-danger-p">⚠ Termination is permanent and cannot be reversed.</p>
+        <div class="form-group">
+          <label for="term-date">Termination Date <span class="req">*</span></label>
+          <input type="date" id="term-date" required>
+          <span class="field-error" id="err-term-date"></span>
+        </div>
+        <div class="form-group">
+          <label for="term-letter-no">Termination Letter No <span class="req">*</span></label>
+          <input type="text" id="term-letter-no" placeholder="e.g. NHPC/TRM/2026/001" required>
+          <span class="field-error" id="err-term-letter"></span>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('terminate-contract-modal')">Cancel</button>
+          <button type="submit" class="btn btn-danger">Confirm Termination</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODAL: CLOSE CONTRACT (from main table)
+  ════════════════════════════════════════════════ -->
+  <div id="close-contract-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="close-modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h4 id="close-modal-title">Close Contract</h4>
+        <button class="close-btn" onclick="closeModal('close-contract-modal')" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="action-pay-summary" id="close-pay-summary">
+        <div class="aps-title">Payment Summary</div>
+        <div class="aps-grid">
+          <div class="aps-item"><span class="aps-label">Contract</span><span class="aps-val" id="close-sum-name">—</span></div>
+          <div class="aps-item"><span class="aps-label">Vendor</span><span class="aps-val" id="close-sum-vendor">—</span></div>
+          <div class="aps-item"><span class="aps-label">Contract Amount</span><span class="aps-val aps-amt" id="close-sum-total">—</span></div>
+          <div class="aps-item"><span class="aps-label">Total Paid</span><span class="aps-val aps-paid" id="close-sum-paid">—</span></div>
+          <div class="aps-item"><span class="aps-label">Balance Remaining</span><span class="aps-val aps-bal" id="close-sum-balance">—</span></div>
+          <div class="aps-item"><span class="aps-label">Pending Invoices</span><span class="aps-val" id="close-sum-pending-inv">—</span></div>
+        </div>
+        <p class="aps-note">ℹ Review payment status before closing. You can still proceed.</p>
+      </div>
+
+      <form id="close-contract-form" novalidate>
+        <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:16px;">
+          Closing marks the contract as workflow-complete. It can be reactivated later if needed.
+        </p>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('close-contract-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm Close</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MODAL: REACTIVATE CONTRACT (from main table)
+  ════════════════════════════════════════════════ -->
+  <div id="reactivate-contract-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="react-modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h4 id="react-modal-title">Reactivate Contract</h4>
+        <button class="close-btn" onclick="closeModal('reactivate-contract-modal')" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="action-pay-summary action-pay-summary--green" id="react-pay-summary">
+        <div class="aps-title">Payment Summary</div>
+        <div class="aps-grid">
+          <div class="aps-item"><span class="aps-label">Contract</span><span class="aps-val" id="react-sum-name">—</span></div>
+          <div class="aps-item"><span class="aps-label">Vendor</span><span class="aps-val" id="react-sum-vendor">—</span></div>
+          <div class="aps-item"><span class="aps-label">Contract Amount</span><span class="aps-val aps-amt" id="react-sum-total">—</span></div>
+          <div class="aps-item"><span class="aps-label">Total Paid</span><span class="aps-val aps-paid" id="react-sum-paid">—</span></div>
+          <div class="aps-item"><span class="aps-label">Balance Remaining</span><span class="aps-val aps-bal" id="react-sum-balance">—</span></div>
+          <div class="aps-item"><span class="aps-label">Pending Invoices</span><span class="aps-val" id="react-sum-pending-inv">—</span></div>
+        </div>
+        <p class="aps-note">ℹ This contract will be set back to Active status.</p>
+      </div>
+
+      <form id="reactivate-contract-form" novalidate>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('reactivate-contract-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Reactivate Contract</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
